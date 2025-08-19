@@ -24,7 +24,6 @@ char* commandGenerator(const char* text, int state) {
         std::string dir_path = ".";
         std::string prefix = text_str;
 
-        // If text includes a slash, extract directory and prefix
         size_t slash_pos = text_str.rfind('/');
         if (slash_pos != std::string::npos) {
             dir_path = text_str.substr(0, slash_pos);
@@ -36,7 +35,7 @@ char* commandGenerator(const char* text, int state) {
             struct dirent* entry;
             while ((entry = readdir(dp)) != nullptr) {
                 std::string name = entry->d_name;
-                if (name.rfind(prefix, 0) == 0) { // starts with prefix
+                if (name.rfind(prefix, 0) == 0) { 
                     std::string full = (dir_path == "." ? "" : dir_path + "/") + name;
                     matches.push_back(full);
                 }
@@ -44,7 +43,6 @@ char* commandGenerator(const char* text, int state) {
             closedir(dp);
         }
 
-        // If no slash: also try searching system commands
         if (slash_pos == std::string::npos) {
             const char* path_env = getenv("PATH");
             if (path_env) {
@@ -121,7 +119,7 @@ void Shell::displayPrompt() {
 
 std::string Shell::readInput() {
     char* input = readline("myshell> ");
-    if (!input) return ""; // Ctrl+D
+    if (!input) return "";
     std::string command(input);
     free(input);
     return command;

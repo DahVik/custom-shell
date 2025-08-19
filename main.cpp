@@ -6,7 +6,6 @@
 #include "src/Executor.h"
 
 
-// Clean up background children to avoid zombies
 void sigchld_handler(int sig) {
     (void)sig;
     int status;
@@ -17,7 +16,6 @@ void sigchld_handler(int sig) {
 }
 
 
-// Block Ctrl+C from killing the shell itself
 void sigint_handler(int sig) {
     std::cout << "\nUse 'exit' to quit the shell\nmyshell> ";
     std::cout.flush();
@@ -25,8 +23,7 @@ void sigint_handler(int sig) {
 
 int main() {
     signal(SIGCHLD, sigchld_handler);
-    signal(SIGINT, sigint_handler);  // ignore Ctrl+C in shell
-
+    signal(SIGINT, sigint_handler);  
     Shell shell;
     shell.run();
     return 0;

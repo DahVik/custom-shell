@@ -2,7 +2,7 @@
 #include "Builtins.h"
 #include <unistd.h>
 #include <sys/wait.h>
-#include <fcntl.h> // open()
+#include <fcntl.h>
 #include <vector>
 #include <iostream>
 #include <sstream>
@@ -19,7 +19,6 @@ void Executor::markJobAsDone(pid_t pid) {
         }
     }
 
-    // Optionally: remove finished jobs from list
     jobs.erase(
         std::remove_if(jobs.begin(), jobs.end(), [](const Job& job) {
             return !job.running;
@@ -67,7 +66,7 @@ void Executor::execute(const std::string &input)
     if (args.back() == "&")
     {
         background = true;
-        args.pop_back(); // Remove & from args
+        args.pop_back();
     }
 
     static Builtins builtins;
@@ -85,7 +84,6 @@ void Executor::execute(const std::string &input)
     pid_t pid = fork();
     if (pid == 0)
     {
-        // Check for redirection
         int inFd = -1, outFd = -1;
         std::vector<std::string> args_clean;
         for (size_t i = 0; i < args.size(); ++i)
@@ -98,7 +96,7 @@ void Executor::execute(const std::string &input)
                     perror("input file");
                     exit(1);
                 }
-                ++i; // skip filename
+                ++i;
             }
             else if (args[i] == ">" && i + 1 < args.size())
             {
@@ -108,7 +106,7 @@ void Executor::execute(const std::string &input)
                     perror("output file");
                     exit(1);
                 }
-                ++i; // skip filename
+                ++i;
             }
             else
             {
@@ -116,21 +114,18 @@ void Executor::execute(const std::string &input)
             }
         }
 
-        // Redirect stdin if needed
         if (inFd != -1)
         {
             dup2(inFd, STDIN_FILENO);
             close(inFd);
         }
 
-        // Redirect stdout if needed
         if (outFd != -1)
         {
             dup2(outFd, STDOUT_FILENO);
             close(outFd);
         }
 
-        // Prepare execvp args
         std::vector<char *> cargs;
         for (auto &arg : args_clean)
             cargs.push_back(&arg[0]);
@@ -172,20 +167,18 @@ void Executor::executePiped(std::vector<std::string> &commands)
         pid_t pid = fork();
         if (pid == 0)
         {
-            // If not first command, set stdin to previous pipe read
             if (prev_read != -1)
             {
                 dup2(prev_read, STDIN_FILENO);
                 close(prev_read);
             }
 
-            // If not last command, set stdout to pipe write
             if (i < num - 1)
             {
                 dup2(pipefd[1], STDOUT_FILENO);
             }
 
-            close(pipefd[0]); // Close unused read end
+            close(pipefd[0]);
 
             std::vector<std::string> args = split(commands[i]);
             std::vector<char *> cargs;
@@ -200,10 +193,10 @@ void Executor::executePiped(std::vector<std::string> &commands)
         else if (pid > 0)
         {
             waitpid(pid, nullptr, 0);
-            close(pipefd[1]); // Parent closes write end
+            close(pipefd[1]);
             if (prev_read != -1)
                 close(prev_read);
-            prev_read = pipefd[0]; // Save read end for next command
+            prev_read = pipefd[0];
         }
         else
         {
