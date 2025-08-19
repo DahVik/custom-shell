@@ -2,10 +2,32 @@
 #include "Builtins.h"
 #include <unistd.h>
 #include <sys/wait.h>
-#include <fcntl.h>      // open()
+#include <fcntl.h> // open()
 #include <vector>
 #include <iostream>
 #include <sstream>
+#include <algorithm>
+
+std::vector<Job> Executor::jobs;
+static int jobCounter = 1;
+
+void Executor::markJobAsDone(pid_t pid) {
+    for (auto& job : jobs) {
+        if (job.pid == pid) {
+            job.running = false;
+            break;
+        }
+    }
+
+    // Optionally: remove finished jobs from list
+    jobs.erase(
+        std::remove_if(jobs.begin(), jobs.end(), [](const Job& job) {
+            return !job.running;
+        }),
+        jobs.end()
+    );
+}
+
 
 std::vector<std::string> split(const std::string &input, char delimiter = ' ')
 {
@@ -36,9 +58,17 @@ void Executor::execute(const std::string &input)
         return;
     }
 
+    bool background = false;
     std::vector<std::string> args = split(input);
     if (args.empty())
         return;
+
+    // Detect &
+    if (args.back() == "&")
+    {
+        background = true;
+        args.pop_back(); // Remove & from args
+    }
 
     static Builtins builtins;
     if (builtins.isBuiltin(args[0]))
@@ -113,7 +143,15 @@ void Executor::execute(const std::string &input)
 
     else if (pid > 0)
     {
-        waitpid(pid, nullptr, 0);
+        if (background)
+        {
+            jobs.push_back({jobCounter++, pid, input, true});
+            std::cout << "[Job " << jobCounter - 1 << "] " << pid << " running in background\n";
+        }
+        else
+        {
+            waitpid(pid, nullptr, 0);
+        }
     }
     else
     {

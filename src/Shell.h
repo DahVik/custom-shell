@@ -6,8 +6,10 @@ public:
     void run();
 private:
     void displayPrompt();
-    std::string readInput();           // Uses readline
+    std::string readInput();           
     void processCommand(const std::string& input);
-    void loadHistory();                // new
-    void saveHistory();                // new
+    void loadHistory();                
+    void saveHistory();               
+    void loadStartupConfig();
+
 };

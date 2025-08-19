@@ -4,11 +4,14 @@
 
 class Builtins {
 public:
-    bool handleBuiltin(const std::vector<std::string>& args);
     bool isBuiltin(const std::string& cmd);
+    bool handleBuiltin(const std::vector<std::string>& args);
 private:
     void handleCd(const std::vector<std::string>& args);
     void handleExit();
     void handleHistory();
+    void handleJobs();
+    void handleFg(const std::vector<std::string>& args);
+    void handleBg(const std::vector<std::string>& args);
     std::vector<std::string> history;
 };
